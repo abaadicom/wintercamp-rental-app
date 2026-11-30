@@ -7319,18 +7319,45 @@ function wkDispatchIcons() {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg>`;
 }
 function wkDispatchMessage(b) {
-  const phone = String(b.phone || '').replace(/[٠-٩]/g, x => String('٠١٢٣٤٥٦٧٨٩'.indexOf(x))).replace(/[۰-۹]/g, x => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(x))).replace(/\D/g,'');
-  const intl = /^05\d{8}$/.test(phone) ? '966'+phone.slice(1) : /^5\d{8}$/.test(phone) ? '966'+phone : /^009665\d{8}$/.test(phone) ? phone.slice(2) : /^9665\d{8}$/.test(phone) ? phone : '';
-  return ['🔊 WINTER CAMP | مهمة توصيل معدات','👤 العميل: '+(b.name||'—'),'📅 الموعد: '+hijriWithDay(b.date),'📍 الموقع: '+(b.location||'—'),'📦 المعدات المحجوزة:',String(b.device||'—'),'☎ رقم التواصل مع العميل: '+(b.phone||'—'),...(intl?['🔗 للتواصل المباشر مع العميل:','https://wa.me/'+intl]:[]),'يرجى التنسيق مع العميل قبل التوصيل.'].join('\n');
+  const clean = value => String(value ?? '').replace(/\s+/g,' ').trim() || '—';
+  const phone = clean(b.phone);
+  let digits = phone.replace(/[٠-٩۰-۹]/g, c => String(c.charCodeAt(0) - (c.charCodeAt(0) >= 1776 ? 1776 : 1632))).replace(/[^0-9]/g, '');
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  if (/^05\d{8}$/.test(digits)) digits = '966' + digits.slice(1);
+  else if (/^5\d{8}$/.test(digits)) digits = '966' + digits;
+  const contact = /^[1-9]\d{7,14}$/.test(digits) ? 'https://wa.me/' + digits : '';
+  const equipment = String(b.device || '').split(/\s+\+\s+|[\r\n]+/).map(s => s.trim()).filter(Boolean);
+  return [
+    '*WINTER CAMP*',
+    '*مهمة توصيل معدات*',
+    '',
+    '👤 *اسم العميل:*',
+    clean(b.name),
+    '',
+    '📅 *موعد التوصيل:*',
+    clean(hijriWithDay(b.date)),
+    '',
+    '📍 *موقع التوصيل:*',
+    clean(b.location),
+    '',
+    '📦 *المعدات المطلوبة:*',
+    ...(equipment.length ? equipment.map(s => '• ' + s) : ['• —']),
+    '',
+    '📞 *رقم العميل:*',
+    phone,
+    ...(contact ? ['', '🔗 *للتواصل مباشرة مع العميل:*', contact] : []),
+    '',
+    'يرجى التنسيق مع العميل قبل التوصيل.'
+  ].join('\n');
 }
 function wkDispatchPreview(id) {
   const b=db.bookings.find(x=>String(x.id)===String(id));
   if(!b) return;
   const message=wkDispatchMessage(b);
-  openModal('نموذج رسالة واتساب للمندوب', `<div class="wk-dispatch-preview" dir="rtl">${esc(message)}</div><a class="wk-dispatch-send" id="wkDispatchSend" aria-label="إرسال عبر واتساب" title="إرسال عبر واتساب" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${esc(encodeURIComponent(message))}">${wkDispatchIcons()}</a>`);
+  openModal('نموذج رسالة واتساب للمندوب', `<div class="wk-dispatch-preview" dir="rtl">${esc(message).replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>')}</div><a class="wk-dispatch-send" id="wkDispatchSend" aria-label="إرسال عبر واتساب" title="إرسال عبر واتساب" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${esc(encodeURIComponent(message))}">${wkDispatchIcons()}</a>`);
 }
 (function(){
   const style=document.createElement('style');
-  style.textContent=`.booking-card .card-actions{flex-wrap:wrap}.booking-card .card-actions .wk-dispatch-btn{flex:0 0 46px;display:inline-flex;align-items:center;justify-content:center;color:#fff;border-color:var(--green,#25d366);padding:7px;order:99}.wk-dispatch-btn svg,.wk-dispatch-send svg{width:23px;height:23px;flex-shrink:0}.wk-dispatch-btn svg{color:#fff}.wk-dispatch-preview{white-space:pre-wrap;overflow-wrap:anywhere;background:#10342d;border:1px solid #237b62;border-radius:14px;padding:16px;line-height:1.9;color:#fff}.wk-dispatch-send{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--green,#25d366);color:#07130c;border-radius:12px;min-height:48px;margin:16px auto 0;width:64px;text-decoration:none}`;
+  style.textContent=`.booking-card .card-actions:has(.wk-dispatch-btn){flex-wrap:nowrap;gap:6px}.booking-card .card-actions:has(.wk-dispatch-btn)>.small-btn{min-width:0;white-space:nowrap;font-size:clamp(10px,3.15vw,14px);padding:9px 4px;min-height:44px}.booking-card .card-actions:has(.wk-dispatch-btn)>[data-invoice]{flex:1.25 1 0;white-space:nowrap}.booking-card .card-actions:has(.wk-dispatch-btn)>.wk-dispatch-btn{flex:0 0 42px}.booking-card .card-actions .wk-dispatch-btn{flex:0 0 46px;display:inline-flex;align-items:center;justify-content:center;color:#fff;border-color:var(--green,#25d366);padding:7px;order:99}.wk-dispatch-btn svg,.wk-dispatch-send svg{width:23px;height:23px;flex-shrink:0}.wk-dispatch-btn svg{color:#fff}.wk-dispatch-preview{white-space:pre-wrap;overflow-wrap:anywhere;background:#10342d;border:1px solid #237b62;border-radius:14px;padding:16px;line-height:1.9;color:#fff}.wk-dispatch-send{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--green,#25d366);color:#07130c;border-radius:12px;min-height:48px;margin:16px auto 0;width:64px;text-decoration:none}`;
   document.head.appendChild(style);
 })();
