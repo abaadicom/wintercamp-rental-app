@@ -7316,7 +7316,7 @@ if (
 render();
 
 function wkDispatchIcons() {
-  return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19l1.2-4A9 9 0 1 1 9 20l-5 1z"/><path d="M8 7c-2 2 1 7 5 9 2 1 4 0 4-2l-3-2-1.5 1.5c-2-1-3-2-4-4L10 8 8 7z" fill="currentColor" stroke="none"/></svg><span class="wk-dispatch-sep" aria-hidden="true"></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg>`;
+  return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg>`;
 }
 function wkDispatchMessage(b) {
   const phone = String(b.phone || '').replace(/[٠-٩]/g, x => String('٠١٢٣٤٥٦٧٨٩'.indexOf(x))).replace(/[۰-۹]/g, x => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(x))).replace(/\D/g,'');
@@ -7331,6 +7331,6 @@ function wkDispatchPreview(id) {
 }
 (function(){
   const style=document.createElement('style');
-  style.textContent=`.booking-card .card-actions{flex-wrap:wrap}.booking-card .card-actions .wk-dispatch-btn{flex:0 0 76px;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:var(--green,#25d366);border-color:var(--green,#25d366);padding:7px;order:99}.wk-dispatch-btn svg,.wk-dispatch-send svg{width:23px;height:23px;flex-shrink:0}.wk-dispatch-btn svg:last-child{color:var(--text,#fff)}.wk-dispatch-sep{height:22px;width:1px;background:currentColor;opacity:.7}.wk-dispatch-preview{white-space:pre-wrap;overflow-wrap:anywhere;background:#10342d;border:1px solid #237b62;border-radius:14px;padding:16px;line-height:1.9;color:#fff}.wk-dispatch-send{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--green,#25d366);color:#07130c;border-radius:12px;min-height:48px;margin:16px auto 0;width:150px;text-decoration:none}`;
+  style.textContent=`.booking-card .card-actions{flex-wrap:wrap}.booking-card .card-actions .wk-dispatch-btn{flex:0 0 46px;display:inline-flex;align-items:center;justify-content:center;color:#fff;border-color:var(--green,#25d366);padding:7px;order:99}.wk-dispatch-btn svg,.wk-dispatch-send svg{width:23px;height:23px;flex-shrink:0}.wk-dispatch-btn svg{color:#fff}.wk-dispatch-preview{white-space:pre-wrap;overflow-wrap:anywhere;background:#10342d;border:1px solid #237b62;border-radius:14px;padding:16px;line-height:1.9;color:#fff}.wk-dispatch-send{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--green,#25d366);color:#07130c;border-radius:12px;min-height:48px;margin:16px auto 0;width:64px;text-decoration:none}`;
   document.head.appendChild(style);
 })();
