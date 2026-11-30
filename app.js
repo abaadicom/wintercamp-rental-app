@@ -1844,6 +1844,8 @@ function bookingCard(
     );
 
 
+  const customerWhatsApp = wkCustomerWhatsAppUrl(booking.phone);
+
   return `
 
     <article class="booking-card">
@@ -1914,7 +1916,7 @@ function bookingCard(
         </div>
 
 
-        <div class="amount">
+        <div class="amount${customerWhatsApp ? ' wk-customer-contact-column' : ''}">
 
           ${money(
             booking.agreed
@@ -1934,6 +1936,8 @@ function bookingCard(
             </span>
 
           </small>
+
+          ${customerWhatsApp ? `<a class="wk-customer-whatsapp" href="${esc(customerWhatsApp)}" target="_blank" rel="noopener noreferrer" aria-label="التواصل مع العميل عبر واتساب" title="التواصل مع العميل عبر واتساب">${wkCustomerWhatsAppIcon()}</a>` : ''}
 
         </div>
 
@@ -7315,6 +7319,17 @@ if (
 
 render();
 
+function wkCustomerWhatsAppUrl(value) {
+  let digits = String(value ?? '').replace(/[٠-٩۰-۹]/g, c => String(c.charCodeAt(0) - (c.charCodeAt(0) >= 1776 ? 1776 : 1632))).replace(/[^0-9]/g, '');
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  if (/^05\d{8}$/.test(digits)) digits = '966' + digits.slice(1);
+  else if (/^5\d{8}$/.test(digits)) digits = '966' + digits;
+  if (digits.startsWith('966') && !/^9665\d{8}$/.test(digits)) return '';
+  return /^[1-9]\d{7,14}$/.test(digits) ? 'https://wa.me/' + digits : '';
+}
+function wkCustomerWhatsAppIcon() {
+  return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.297-.497.1-.198.05-.371-.025-.52-.074-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479s1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.262.489 1.693.626.712.226 1.36.194 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347M12.04 21.5h-.004a9.87 9.87 0 0 1-5.03-1.377l-.361-.214-3.741.981.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.245c.002-5.446 4.433-9.877 9.887-9.877a9.82 9.82 0 0 1 6.987 2.898 9.82 9.82 0 0 1 2.893 6.99c-.002 5.446-4.434 9.877-9.884 9.877M20.45 3.515A11.82 11.82 0 0 0 12.04 0C5.48 0 .142 5.337.139 11.898c0 2.097.548 4.145 1.59 5.95L.04 24l6.3-1.653a11.9 11.9 0 0 0 5.695 1.45h.005c6.56 0 11.898-5.337 11.9-11.898a11.82 11.82 0 0 0-3.49-8.384"/></svg>`;
+}
 function wkDispatchIcons() {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg>`;
 }
@@ -7358,6 +7373,6 @@ function wkDispatchPreview(id) {
 }
 (function(){
   const style=document.createElement('style');
-  style.textContent=`.booking-card .card-actions:has(.wk-dispatch-btn){flex-wrap:nowrap;gap:6px}.booking-card .card-actions:has(.wk-dispatch-btn)>.small-btn{min-width:0;white-space:nowrap;font-size:clamp(10px,3.15vw,14px);padding:9px 4px;min-height:44px}.booking-card .card-actions:has(.wk-dispatch-btn)>[data-invoice]{flex:1.25 1 0;white-space:nowrap}.booking-card .card-actions:has(.wk-dispatch-btn)>.wk-dispatch-btn{flex:0 0 42px}.booking-card .card-actions .wk-dispatch-btn{flex:0 0 46px;display:inline-flex;align-items:center;justify-content:center;color:#fff;border-color:var(--green,#25d366);padding:7px;order:99}.wk-dispatch-btn svg,.wk-dispatch-send svg{width:23px;height:23px;flex-shrink:0}.wk-dispatch-btn svg{color:#fff}.wk-dispatch-preview{white-space:pre-wrap;overflow-wrap:anywhere;background:#10342d;border:1px solid #237b62;border-radius:14px;padding:16px;line-height:1.9;color:#fff}.wk-dispatch-send{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--green,#25d366);color:#07130c;border-radius:12px;min-height:48px;margin:16px auto 0;width:64px;text-decoration:none}`;
+  style.textContent=`.booking-card .booking-top>.wk-customer-contact-column{align-self:stretch;display:flex;flex-direction:column;align-items:flex-end;min-width:0}.booking-card .wk-customer-whatsapp{margin-top:auto;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex-shrink:0;color:#25d366;text-decoration:none;border-radius:12px;background:transparent;touch-action:manipulation}.booking-card .wk-customer-whatsapp svg{width:29px;height:29px;display:block}.booking-card .wk-customer-whatsapp:active{background:rgba(37,211,102,.13)}.booking-card .wk-customer-whatsapp:focus-visible{outline:2px solid #25d366;outline-offset:2px}.booking-card .card-actions:has(.wk-dispatch-btn){flex-wrap:nowrap;gap:6px}.booking-card .card-actions:has(.wk-dispatch-btn)>.small-btn{min-width:0;white-space:nowrap;font-size:clamp(10px,3.15vw,14px);padding:9px 4px;min-height:44px}.booking-card .card-actions:has(.wk-dispatch-btn)>[data-invoice]{flex:1.25 1 0;white-space:nowrap}.booking-card .card-actions:has(.wk-dispatch-btn)>.wk-dispatch-btn{flex:0 0 42px}.booking-card .card-actions .wk-dispatch-btn{flex:0 0 46px;display:inline-flex;align-items:center;justify-content:center;color:#fff;border-color:var(--green,#25d366);padding:7px;order:99}.wk-dispatch-btn svg,.wk-dispatch-send svg{width:23px;height:23px;flex-shrink:0}.wk-dispatch-btn svg{color:#fff}.wk-dispatch-preview{white-space:pre-wrap;overflow-wrap:anywhere;background:#10342d;border:1px solid #237b62;border-radius:14px;padding:16px;line-height:1.9;color:#fff}.wk-dispatch-send{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--green,#25d366);color:#07130c;border-radius:12px;min-height:48px;margin:16px auto 0;width:64px;text-decoration:none}`;
   document.head.appendChild(style);
 })();
