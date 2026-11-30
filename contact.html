@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,nosnippet,noimageindex">
+<meta name="referrer" content="no-referrer">
+<title>Winter Camp</title>
+<style>
+body{background:#10171b;color:#eee;font:16px system-ui,sans-serif;text-align:center;padding:48px 20px}
+a{display:inline-block;background:#25c16f;color:#07130c;padding:14px 24px;border-radius:12px;text-decoration:none;font-weight:bold}
+</style>
+</head>
+<body>
+<p id="status"></p>
+<a id="open" hidden rel="noreferrer">فتح المحادثة</a>
+<script>
+(function(){
+  const number=location.hash.slice(1);
+  if(!/^[1-9]\d{7,14}$/.test(number)){
+    document.getElementById('status').textContent='رابط التواصل غير مكتمل.';
+    return;
+  }
+  const url='https://wa.me/'+number;
+  const link=document.getElementById('open');
+  link.href=url;
+  link.hidden=false;
+  document.getElementById('status').textContent='جاري فتح محادثة العميل…';
+  location.replace(url);
+})();
+</script>
+</body>
+</html>

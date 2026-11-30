@@ -7325,7 +7325,7 @@ function wkDispatchMessage(b) {
   if (digits.startsWith('00')) digits = digits.slice(2);
   if (/^05\d{8}$/.test(digits)) digits = '966' + digits.slice(1);
   else if (/^5\d{8}$/.test(digits)) digits = '966' + digits;
-  const contact = /^[1-9]\d{7,14}$/.test(digits) ? 'https://wa.me/' + digits : '';
+  const contact = /^[1-9]\d{7,14}$/.test(digits) ? 'https://abaadicom.github.io/wintercamp-rental-app/contact.html#' + digits : '';
   const equipment = String(b.device || '').split(/\s+\+\s+|[\r\n]+/).map(s => s.trim()).filter(Boolean);
   return [
     '*WINTER CAMP*',
