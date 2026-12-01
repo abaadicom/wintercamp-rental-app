@@ -3030,26 +3030,16 @@ function monthlyBreakdownView() {
 
           <span class="green">
 
-            ${money(
-              t.revenue
-            )}
+            صافي الربح: ${money(t.paid - t.expenses)}
 
           </span>
 
 
           <small>
 
-            المصاريف:
-            ${money(
-              t.expenses
-            )}
-
+            الإجمالي: ${money(t.paid)}
             <br>
-
-            الصافي:
-            ${money(
-              t.profit
-            )}
+            المصاريف: ${money(t.expenses)}
 
           </small>
 
@@ -3253,7 +3243,7 @@ function reportsView() {
     <div class="stat-card-top">
 
       <span class="label">
-        الإيرادات
+        إجمالي المستلم
       </span>
 
       <span class="dashboard-icon green-icon">
@@ -3267,7 +3257,7 @@ function reportsView() {
 
     <span class="value green">
       ${money(
-        t.revenue
+        t.paid
       )}
     </span>
 
@@ -3328,7 +3318,7 @@ function reportsView() {
 
     <span class="value blue">
       ${money(
-        t.profit
+        (t.paid - t.expenses)
       )}
     </span>
 
@@ -3367,8 +3357,6 @@ function reportsView() {
 </div>
 
 ${monthlyBreakdownView()}
-
-    ${monthlyBreakdownView()}
 
   `;
 
