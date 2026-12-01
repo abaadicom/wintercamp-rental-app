@@ -946,6 +946,13 @@ const $$ = selector => [...document.querySelectorAll(selector)];
       background:rgba(37,193,111,.1); color:var(--green,#25c16f);
       border-radius:13px; font-weight:900; font-size:13px; cursor:pointer;
     }
+    .expense-month { border:1px solid #29363e; border-radius:13px; background:#151e23; }
+    .expense-month summary { cursor:pointer; padding:14px; display:flex; justify-content:space-between; align-items:center; gap:10px; list-style:none; }
+    .expense-month summary::-webkit-details-marker { display:none; }
+    .expense-month summary span::before { content:'‹'; display:inline-block; margin-left:8px; color:#95a3a9; }
+    .expense-month[open] summary span::before { transform:rotate(-90deg); }
+    .expense-month summary strong { color:var(--red,#ff6b6b); }
+    .expense-month-content { display:grid; gap:9px; padding:0 10px 10px; }
     .expense-locked-name { opacity:.85; }
   `;
   document.head.appendChild(style);
@@ -4980,62 +4987,45 @@ function openBookingForm(
    نموذج المصروف
 ===================================================== */
 
-function showExpenseDetails(category) {
+function showExpenseDetails(category, selectedYear = currentHijri().year, selectedMonth = 0) {
   const name = String(category || '').trim();
-  const expenses = (db.expenses || [])
-    .filter(item => String(item.item || '').trim().replace(/\s+/g, ' ') === name)
-    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || Number(b.id) - Number(a.id));
-
-  if (!expenses.length) {
-    closeModal();
-    render();
-    return;
-  }
-
-  const total = expenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
-
+  const expenses = (db.expenses || []).filter(item => String(item.item || '').trim().replace(/\s+/g, ' ') === name).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')) || Number(b.id)-Number(a.id));
+  const total = expenses.reduce((sum,item)=>sum+Number(item.amount||0),0);
+  const years = [...new Set([currentHijri().year, selectedYear, ...expenses.map(e=>getHijriParts(e.date).year)])].sort((a,b)=>b-a);
+  const monthly = Array.from({length:12},(_,i)=>expenses.filter(e=>{const h=getHijriParts(e.date);return h.year===selectedYear && h.month===i+1;}));
   openModal(`تفاصيل ${name}`, `
     <div class="expense-history">
-      <div class="expense-history-summary">
-        <span>إجمالي مصاريف ${esc(name)}</span>
-        <strong>${money(total)}</strong>
-      </div>
+      <div class="expense-history-summary"><span>إجمالي مصاريف ${esc(name)}</span><strong>${money(total)}</strong></div>
+      <label>السنة الهجرية <select id="expenseHistoryYear">${years.map(y=>`<option value="${y}" ${y===selectedYear?'selected':''}>${y} هـ</option>`).join('')}</select></label>
       <div class="expense-history-list">
-        ${expenses.map(item => `
+      ${monthly.map((entries,i)=>`<details ${selectedMonth===i+1?'open':''} class="expense-month"><summary><span>${HIJRI_MONTHS[i+1]}</span><strong>${money(entries.reduce((sum,e)=>sum+Number(e.amount||0),0))}</strong></summary><div class="expense-month-content">
+      ${entries.length ? entries.map(item=>`
           <div class="expense-history-row">
             <div class="expense-history-main">
               <strong class="expense-history-amount">${money(item.amount)}</strong>
               <span class="expense-history-date">${hijriWithDay(item.date)}</span>
-              ${item.note ? `<span class="expense-history-note">${esc(item.note)}</span>` : ''}
+              <span class="expense-history-note">${esc(item.note || item.item || name)}</span>
             </div>
             <div class="expense-history-actions">
               <button type="button" class="edit-mini" data-expense-detail-edit="${esc(item.id)}">تعديل</button>
               <button type="button" class="delete-mini" data-expense-detail-delete="${esc(item.id)}">حذف</button>
             </div>
           </div>
-        `).join('')}
+        `).join('') : '<span class="expense-history-note">لا توجد مصاريف مسجلة</span>'}
+      <button type="button" class="expense-history-add" data-expense-month-add="${i+1}">+ إضافة مصروف</button></div></details>`).join('')}
       </div>
-      <button type="button" class="expense-history-add" id="expenseHistoryAdd">+ إضافة مصروف</button>
-    </div>
-  `);
-
-  $('#expenseHistoryAdd').onclick = () => openExpenseForm(null, name);
-
-  $$('[data-expense-detail-edit]').forEach(button => {
-    button.onclick = () => editExpense(Number(button.dataset.expenseDetailEdit), name);
-  });
-
-  $$('[data-expense-detail-delete]').forEach(button => {
-    button.onclick = () => deleteExpense(Number(button.dataset.expenseDetailDelete), name);
-  });
+    </div>`);
+  $('#expenseHistoryYear').onchange = e=>showExpenseDetails(name,Number(e.target.value));
+  $$('[data-expense-month-add]').forEach(button=>button.onclick=()=>openExpenseForm(null,name,selectedYear,Number(button.dataset.expenseMonthAdd)));
+  $$('[data-expense-detail-edit]').forEach(button=>button.onclick=()=>{const item=expenses.find(e=>Number(e.id)===Number(button.dataset.expenseDetailEdit));if(item){const h=getHijriParts(item.date);openExpenseForm(item,name,h.year,h.month);}});
+  $$('[data-expense-detail-delete]').forEach(button=>button.onclick=()=>{const item=expenses.find(e=>Number(e.id)===Number(button.dataset.expenseDetailDelete));if(item){const h=getHijriParts(item.date);deleteExpense(Number(item.id),name,h.year,h.month);}});
 }
 
-
-function openExpenseForm(existing = null, category = '') {
+function openExpenseForm(existing = null, category = '', selectedYear = 0, selectedMonth = 0) {
   const expense = existing || {
     item: category,
     amount: '',
-    date: todayISO(),
+    date: selectedMonth ? (hijriToGregorian(selectedYear, selectedMonth, 1) || todayISO()) : todayISO(),
     note: ''
   };
 
@@ -5080,7 +5070,7 @@ function openExpenseForm(existing = null, category = '') {
   );
 
   if (fixedCategory) {
-    $('#expenseFormBack').onclick = () => showExpenseDetails(categoryName);
+    $('#expenseFormBack').onclick = () => showExpenseDetails(categoryName, selectedYear || currentHijri().year, selectedMonth);
   }
 
   $('#expenseForm').onsubmit = event => {
@@ -5134,7 +5124,7 @@ function openExpenseForm(existing = null, category = '') {
     render();
 
     if (fixedCategory) {
-      showExpenseDetails(categoryName);
+      const h = getHijriParts(date); showExpenseDetails(categoryName, h.year, h.month);
     }
 
     toast(existing ? 'تم تعديل المصروف' : 'تم إضافة المصروف');
@@ -5168,7 +5158,7 @@ function editExpense(id) {
 }
 
 
-function deleteExpense(id, category = '') {
+function deleteExpense(id, category = '', selectedYear = currentHijri().year, selectedMonth = 0) {
   const expense = db.expenses.find(item => Number(item.id) === Number(id));
   if (!expense) return;
 
@@ -5179,7 +5169,7 @@ function deleteExpense(id, category = '') {
   render();
 
   if (category) {
-    showExpenseDetails(category);
+    showExpenseDetails(category, selectedYear, selectedMonth);
   }
 
   toast('تم حذف المصروف');
