@@ -2558,263 +2558,20 @@ function expensesView() {
    نافذة سجل مسحوبات الشريك
 ===================================================== */
 
-function showPartnerWithdrawals(
-  partner
-) {
-
-  const withdrawals =
-    partnerWithdrawals(
-      partner
-    );
-
-
-  const total =
-    partnerWithdrawalTotal(
-      partner
-    );
-
-
-  const rows =
-
-    withdrawals.length
-
-      ? withdrawals
-          .map(
-            item => `
-
-              <div class="partner-history-row">
-
-                <div class="partner-history-main">
-
-                  <strong class="partner-history-amount">
-
-                    ${money(
-                      item.amount
-                    )}
-
-                  </strong>
-
-
-                  <span class="partner-history-date">
-
-                    ${hijriWithDay(
-                      item.date
-                    )}
-
-                  </span>
-
-
-                  ${
-                    item.note
-
-                      ? `
-                        <small class="partner-history-note">
-
-                          ${esc(
-                            item.note
-                          )}
-
-                        </small>
-                      `
-
-                      : ''
-                  }
-
-                </div>
-
-
-                <div class="partner-history-actions">
-
-                  <button
-                    type="button"
-                    class="edit-mini"
-                    data-history-edit="${item.id}">
-
-                    تعديل
-
-                  </button>
-
-
-                  <button
-                    type="button"
-                    class="delete-mini"
-                    data-history-delete="${item.id}">
-
-                    حذف
-
-                  </button>
-
-                </div>
-
-              </div>
-
-            `
-          )
-          .join('')
-
-      : `
-        <div class="empty compact-empty">
-
-          لا توجد مسحوبات مسجلة
-
-        </div>
-      `;
-
-
-  openModal(
-
-    `مسحوبات ${partner}`,
-
-    `
-
-      <div class="partner-history">
-
-        <div class="partner-history-summary">
-
-          <span>
-            مجموع مسحوبات ${esc(
-              partner
-            )}
-          </span>
-
-
-          <strong>
-
-            ${money(
-              total
-            )}
-
-          </strong>
-
-        </div>
-
-
-        <div class="partner-history-list">
-
-          ${rows}
-
-        </div>
-
-
-        <button
-          type="button"
-          class="add-partner-withdrawal-btn"
-          id="addPartnerWithdrawal">
-
-          + إضافة مسحوب
-
-        </button>
-
-      </div>
-
-    `
-
-  );
-
-
-  $$('[data-history-edit]')
-    .forEach(
-      button => {
-
-        button.onclick =
-          () => {
-
-            const id =
-              Number(
-                button.dataset
-                  .historyEdit
-              );
-
-
-            closeModal();
-
-
-            editWithdrawal(
-              id
-            );
-
-          };
-
-      }
-    );
-
-
-  $$('[data-history-delete]')
-    .forEach(
-      button => {
-
-        button.onclick =
-          () => {
-
-            const id =
-              Number(
-                button.dataset
-                  .historyDelete
-              );
-
-
-            if (
-              !confirm(
-                'هل تريد حذف هذا المسحوب؟'
-              )
-            ) {
-
-              return;
-
-            }
-
-
-            db.withdrawals =
-              (
-                db.withdrawals || []
-              ).filter(
-                item =>
-                  Number(
-                    item.id
-                  ) !==
-                  id
-              );
-
-
-            save();
-
-
-            showPartnerWithdrawals(
-              partner
-            );
-
-
-            toast(
-              'تم حذف المسحوب'
-            );
-
-          };
-
-      }
-    );
-
-
-  const addButton =
-    $('#addPartnerWithdrawal');
-
-
-  if (addButton) {
-
-    addButton.onclick =
-      () => {
-
-        closeModal();
-
-
-        openWithdrawalForm(
-          null,
-          partner
-        );
-
-      };
-
-  }
-
+function showPartnerWithdrawals(partner, year = currentHijri().year, month = 0) {
+  const entries = partnerWithdrawals(partner);
+  const years = [...new Set([currentHijri().year, year, ...entries.map(e=>getHijriParts(e.date).year)])].sort((a,b)=>b-a);
+  openModal(`مسحوبات ${partner}`, `<div class="expense-history">
+    <div class="expense-history-summary"><span>إجمالي مسحوبات ${esc(partner)}</span><strong>${money(partnerWithdrawalTotal(partner))}</strong></div>
+    <label>السنة الهجرية <select id="partnerHistoryYear">${years.map(y=>`<option value="${y}" ${y===year?'selected':''}>${y} هـ</option>`).join('')}</select></label>
+    <div class="expense-history-list">${Array.from({length:12},(_,i)=>{
+      const rows=entries.filter(e=>{const h=getHijriParts(e.date);return h.year===year&&h.month===i+1;});
+      return `<details class="expense-month" ${month===i+1?'open':''}><summary><span>${HIJRI_MONTHS[i+1]}</span><strong>${money(rows.reduce((n,e)=>n+Number(e.amount||0),0))}</strong></summary><div class="expense-month-content">${rows.map(e=>`<div class="expense-history-row"><div class="expense-history-main"><strong class="expense-history-amount">${money(e.amount)}</strong><span class="expense-history-date">${hijriWithDay(e.date)}</span><span class="expense-history-note">${esc(e.note||'مسحوب شريك')}</span></div><div class="expense-history-actions"><button class="edit-mini" data-history-edit="${esc(e.id)}">تعديل</button><button class="delete-mini" data-history-delete="${esc(e.id)}">حذف</button></div></div>`).join('')||'<span>لا توجد مسحوبات مسجلة</span>'}<button class="expense-history-add" data-partner-month-add="${i+1}">+ إضافة مسحوب</button></div></details>`;
+    }).join('')}</div></div>`);
+  $('#partnerHistoryYear').onchange=e=>showPartnerWithdrawals(partner,Number(e.target.value));
+  $$('[data-partner-month-add]').forEach(b=>b.onclick=()=>openWithdrawalForm(null,partner,year,Number(b.dataset.partnerMonthAdd)));
+  $$('[data-history-edit]').forEach(b=>b.onclick=()=>{const e=entries.find(x=>Number(x.id)===Number(b.dataset.historyEdit));if(e){const h=getHijriParts(e.date);openWithdrawalForm(e,partner,h.year,h.month);}});
+  $$('[data-history-delete]').forEach(b=>b.onclick=()=>{const e=entries.find(x=>Number(x.id)===Number(b.dataset.historyDelete));if(e&&confirm('هل تريد حذف هذا المسحوب؟')){db.withdrawals=db.withdrawals.filter(x=>Number(x.id)!==Number(e.id));save();render();const h=getHijriParts(e.date);showPartnerWithdrawals(partner,h.year,h.month);toast('تم حذف المسحوب');}});
 }
 /* =====================================================
    التقارير
@@ -5182,7 +4939,7 @@ function deleteExpense(id, category = '', selectedYear = currentHijri().year, se
 
 function openWithdrawalForm(
   existing = null,
-  selectedPartner = ''
+  selectedPartner = '', selectedYear = 0, selectedMonth = 0
 ) {
 
   const withdrawal =
@@ -5194,7 +4951,7 @@ function openWithdrawalForm(
 
       amount: '',
 
-      date: todayISO(),
+      date: selectedMonth ? (hijriToGregorian(selectedYear, selectedMonth, 1) || todayISO()) : todayISO(),
 
       note: ''
 
@@ -5423,6 +5180,7 @@ function openWithdrawalForm(
       closeModal();
 
       render();
+      if(selectedMonth){const h=getHijriParts(date);showPartnerWithdrawals(partner,h.year,h.month);}
 
 
       toast(
@@ -7279,7 +7037,7 @@ if (
       navigator
         .serviceWorker
         .register(
-          './sw.js?v=124'
+          './sw.js?v=20261202'
         )
         .catch(
           console.error
